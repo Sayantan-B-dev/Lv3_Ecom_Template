@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminLockLink } from "@/components/admin/AdminLockLink";
 import { brand } from "@/config/brand";
 import { nocturneContent } from "@/config/content";
 import { footerCompanyLinks, footerShopLinks } from "@/config/navigation";
@@ -53,7 +54,10 @@ export function V3Footer() {
         <span>
           © {new Date().getFullYear()} {brand.name}. {copy.legal}.
         </span>
-        <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+        <span className="v3-footer-legal-end">
+          <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+          <AdminLockLink />
+        </span>
       </div>
     </footer>
   );

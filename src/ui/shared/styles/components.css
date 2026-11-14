@@ -625,3 +625,32 @@
     display: none;
   }
 }
+
+/* Admin entry: a quiet lock in the footer */
+.admin-lock-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-left: 0.35em;
+  border-radius: 999px;
+  color: inherit;
+  opacity: 0.45;
+  vertical-align: middle;
+  transition:
+    opacity 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.admin-lock-link:hover {
+  opacity: 1;
+  color: var(--color-accent, currentColor);
+  transform: translateY(-1px);
+}
+
+.admin-lock-link svg {
+  width: 0.8em;
+  height: 0.8em;
+}

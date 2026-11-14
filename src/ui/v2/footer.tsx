@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminLockLink } from "@/components/admin/AdminLockLink";
 import { brand } from "@/config/brand";
 import { footerCompanyLinks, footerShopLinks } from "@/config/navigation";
 
@@ -47,6 +48,7 @@ export function V2Footer() {
 
       <div className="container ed-footer-legal">
         © {new Date().getFullYear()} {brand.name}. Reusable storefront template.
+        <AdminLockLink />
       </div>
     </footer>
   );

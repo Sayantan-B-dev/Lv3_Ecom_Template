@@ -480,6 +480,12 @@
   text-decoration: none;
 }
 
+.v3-footer-legal-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .v3-footer-legal a:hover {
   color: var(--color-text-sale);
 }
