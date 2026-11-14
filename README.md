@@ -14,13 +14,20 @@ The repository currently includes three independent storefront presentations:
 - **Nocturne (`v3`)** - a dark gallery canvas with an automatic light
   variant, oversized serif headlines, and an acid-lime accent.
 
-Both presentations use the same routes, mock catalog, cart, wishlist,
+All three presentations use the same routes, mock catalog, cart, wishlist,
 authentication, checkout flow, and API handlers. The selected theme is resolved
 at build time, so only that theme's UI and styles are compiled.
 
 > This is a demo template. Products, authentication, orders, payments,
 > shipping, email, and persistence are mock implementations. Do not use the
 > checkout flow for real transactions.
+
+## Preview
+
+![Meridian Nocturne storefront](./public/image3.png)
+
+The Nocturne theme shown above is the flagship presentation; Classic and
+Editorial ship in the same app.
 
 ## Features
 
