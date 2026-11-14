@@ -5,12 +5,14 @@ Next.js App Router, React, TypeScript, and Tailwind CSS v4. It is designed to
 be cloned and rebranded for different stores without changing the shared
 commerce code.
 
-The repository currently includes two independent storefront presentations:
+The repository currently includes three independent storefront presentations:
 
 - **Classic (`v1`)** - soft radii, a bright yellow accent, and a
   content-first catalog.
 - **Editorial (`v2`)** - warm paper surfaces, serif headlines, and a
   sharp, magazine-inspired grid.
+- **Nocturne (`v3`)** - a dark gallery canvas with an automatic light
+  variant, oversized serif headlines, and an acid-lime accent.
 
 Both presentations use the same routes, mock catalog, cart, wishlist,
 authentication, checkout flow, and API handlers. The selected theme is resolved
@@ -31,7 +33,11 @@ at build time, so only that theme's UI and styles are compiled.
 - Mock sign-in and sign-up flows
 - Mock checkout, order creation, and order detail pages
 - Browser persistence for cart, wishlist, user, and locally created orders
-- Two independently selectable storefront themes
+- Independently selectable storefront themes
+- Password-protected admin dashboard for products, categories, and announcements
+- Storefront announcement ticker driven by active admin records
+- Scroll-reveal and parallax motion with reduced-motion support
+- Lazy image loading with blurred same-source backfill
 - Shared business logic and page implementations across themes
 - Loading, empty, not-found, error, and responsive states
 - Token-based theme styles with separate theme overrides
@@ -79,11 +85,14 @@ resolved when Next.js starts.
 | `npm run dev` | Start Next.js in development mode with the first available theme. |
 | `npm run dev v1` | Start development mode with the Classic theme. |
 | `npm run dev v2` | Start development mode with the Editorial theme. |
+| `npm run dev v3` | Start development mode with the Nocturne theme. |
 | `npm run build` | Create a production build using the default theme. |
 | `npm run build v1` | Create a production build using Classic. |
 | `npm run build v2` | Create a production build using Editorial. |
+| `npm run build v3` | Create a production build using Nocturne. |
 | `npm run start` | Start the production server using the default theme. |
 | `npm run start v2` | Start the production server using Editorial. |
+| `npm run start v3` | Start the production server using Nocturne. |
 | `npm run ui:list` | List available themes and their descriptions. |
 | `npm run lint` | Run ESLint. |
 | `npm run typecheck` | Run TypeScript without emitting files. |
@@ -110,6 +119,9 @@ NEXT_PUBLIC_STORE_CURRENCY=USD
 NEXT_PUBLIC_API_BASE_URL=
 DEMO_MODE=true
 UI_THEME=v1
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=change-me
+ADMIN_SESSION_SECRET=replace-with-a-long-random-string
 ```
 
 | Variable | Purpose |
@@ -119,6 +131,9 @@ UI_THEME=v1
 | `NEXT_PUBLIC_API_BASE_URL` | Optional base URL for a future external API. |
 | `DEMO_MODE` | Indicates that the application uses demo commerce behavior. |
 | `UI_THEME` | Default theme when a theme is not passed on the command line. |
+| `ADMIN_USERNAME` | Admin dashboard username. Set a real value in `.env.local`. |
+| `ADMIN_PASSWORD` | Admin dashboard password. Set a real value in `.env.local`. |
+| `ADMIN_SESSION_SECRET` | Secret used to sign the admin session cookie. Use a long random value. |
 
 Theme selection precedence is:
 
@@ -132,6 +147,23 @@ The checked-in brand configuration currently lives in
 [`src/config/brand.ts`](src/config/brand.ts). It contains Meridian's name,
 tagline, logo text, support email, currency, and locale. Keep secrets out of
 `.env.local`; it is ignored by Git.
+
+## Admin dashboard
+
+The storefront footer includes a small lock link to `/admin`. Signed-out
+visitors are redirected to `/admin/login`. The dashboard is intentionally
+simple and local: it reads and writes the JSON catalog files, signs a
+short-lived HTTP-only cookie, and revalidates the storefront after each change.
+
+Set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` in
+`.env.local` before signing in. If any value is missing, the login form reports
+that the dashboard is not configured. Current capabilities:
+
+- create, edit, feature, and delete products
+- create, edit, and delete categories, with an in-use guard
+- write, toggle, and delete storefront announcements
+
+See [`docs/admin.md`](docs/admin.md) for the data flow and security notes.
 
 ## Storefront routes
 
@@ -153,6 +185,11 @@ active theme's implementation through the `ui` alias.
 | `/account/orders` | Orders saved in the current browser |
 | `/auth/sign-in` | Mock sign-in |
 | `/auth/sign-up` | Mock sign-up |
+| `/admin/login` | Admin sign-in |
+| `/admin` | Admin overview |
+| `/admin/products` | Admin product list and editor |
+| `/admin/categories` | Admin category list and editor |
+| `/admin/announcements` | Admin storefront ticker |
 
 The application also provides loading, not-found, and error boundaries through
 the corresponding files in `src/app/`.
@@ -269,10 +306,18 @@ Catalog data is stored in:
 
 - [`src/data/categories.json`](src/data/categories.json)
 - [`src/data/products.json`](src/data/products.json)
+- [`src/data/announcements.json`](src/data/announcements.json)
 
-The catalog library in [`src/lib/catalog.ts`](src/lib/catalog.ts) provides
-category lookup, product lookup, featured products, related products, search,
-filtering, sorting, and pagination.
+The admin dashboard writes these same files. The catalog library in
+[`src/lib/catalog.ts`](src/lib/catalog.ts) provides category lookup, product
+lookup, featured products, related products, search, filtering, sorting, and
+pagination. Server components read the catalog directly; client components
+request product summaries from `/api/products` through
+[`src/lib/use-products.ts`](src/lib/use-products.ts).
+
+The storefront layout is dynamic so admin edits appear on the next request
+without rebuilding. Images are still lazy-loaded and deferred with
+`content-visibility` where the layout allows it.
 
 Cart, wishlist, and mock user state are stored in browser `localStorage` by
 [`src/lib/store-context.tsx`](src/lib/store-context.tsx). The current storage
@@ -336,6 +381,11 @@ Use the design system rather than one-off component values:
   widths.
 - Respect reduced-motion preferences when adding transitions.
 
+Shared motion lives in `src/ui/shared/motion/ScrollMotion.tsx` and
+`src/ui/shared/styles/motion.css`. Sections and cards marked by the controller
+reveal on entry, `[data-parallax]` elements drift at a small factor, and the
+controller falls back to static rendering when `prefers-reduced-motion` is set.
+
 The shared base styles are in `src/styles/base.css`; structural and component
 styles are in `src/ui/shared/styles/`. Theme-specific styles live within each
 theme directory.
@@ -350,6 +400,7 @@ npm run lint
 npm run typecheck
 npm run build v1
 npm run build v2
+npm run build v3
 ```
 
 To smoke-test a theme locally:
@@ -366,6 +417,7 @@ detail, cart, wishlist, mock sign-in, checkout, and order detail routes.
 - [`design.md`](design.md) - design system and theming rules
 - [`agent.md`](agent.md) - repository engineering rules
 - [`docs/ui-themes.md`](docs/ui-themes.md) - theme creation and selection
+- [`docs/admin.md`](docs/admin.md) - admin dashboard, data flow, and security
 - [`docs/decisions.md`](docs/decisions.md) - architectural decisions
 - [`docs/changelog.md`](docs/changelog.md) - user-visible changes
 

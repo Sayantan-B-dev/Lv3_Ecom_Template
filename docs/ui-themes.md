@@ -52,6 +52,28 @@ pages: {
 
 6. Override shared classes in the theme stylesheet when a page needs a different layout. Themes are selected at build time, so their CSS never ships together.
 
+## Shared motion
+
+All themes load `src/ui/shared/styles/motion.css` and mount
+`src/ui/shared/motion/ScrollMotion.tsx` from the storefront layout. The
+controller:
+
+- reveals marked sections, cards, and layout panels as they enter the viewport
+- drifts `[data-parallax]` elements at a small scroll factor
+- defers off-screen heavy blocks with `content-visibility`
+- keeps everything visible and static when `prefers-reduced-motion` is set
+
+Theme CSS should style the reveal and parallax states through the shared
+classes rather than adding new observers or animation libraries.
+
+## Admin entry point
+
+Every theme footer includes `AdminLockLink` from
+`src/components/admin/AdminLockLink.tsx`. It links to `/admin`; the admin
+layout redirects signed-out visitors to `/admin/login`. Keep the link visually
+quiet and let the admin surface own its own styling in
+`src/app/(admin)/admin.css`.
+
 ## Removing UIs
 
 Delete the `src/ui/<theme-id>/` folders you do not want. There is no registry to update. With one theme left, plain `npm run dev` and `npm run build` use it automatically.

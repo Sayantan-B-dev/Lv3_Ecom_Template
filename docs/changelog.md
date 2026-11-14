@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-14
+
+- Added a password-protected admin dashboard at `/admin` for products, categories, and storefront announcements.
+- Added environment-backed admin authentication with a signed HTTP-only session cookie and a footer lock entry point in every theme.
+- Moved catalog reads and writes behind atomic JSON helpers so admin edits survive restarts and refresh the storefront immediately.
+- Added client-side product summary fetching and rebuilt cart, wishlist, and checkout totals from fetched products.
+- Added scroll-reveal, parallax, and deferred rendering through `ScrollMotion`, with a static fallback for reduced motion.
+- Added storefront announcement ticker data and returned a real 404 for missing product pages.
+
 ## 2026-11-12
 
 - Added the v3 Nocturne storefront: dark gallery canvas with an automatic light variant, oversized Instrument Serif headlines, Space Grotesk body, JetBrains Mono labels, an acid-lime accent and a kinetic editorial home page (hero index, marquee, bento edit, department ledger, manifesto).
