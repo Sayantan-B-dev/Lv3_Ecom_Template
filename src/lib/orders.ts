@@ -1,13 +1,13 @@
 import { site } from "@/config/content";
-import { getProduct } from "@/lib/catalog";
-import type { CartItem, CartLine, MockOrder } from "@/lib/types";
+import type { CartItem, CartLine, MockOrder, Product } from "@/lib/types";
 
-export function resolveCart(lines: CartItem[]): CartLine[] {
-  return lines
-    .map((line) => {
-      const product = getProduct(line.slug);
+export function buildCartLines(items: CartItem[], products: Product[]): CartLine[] {
+  const index = new Map(products.map((product) => [product.slug, product]));
+  return items
+    .map((item) => {
+      const product = index.get(item.slug);
       if (!product) return null;
-      return { ...line, product, lineTotal: product.price * line.quantity };
+      return { ...item, product, lineTotal: product.price * item.quantity };
     })
     .filter((line): line is CartLine => line !== null);
 }

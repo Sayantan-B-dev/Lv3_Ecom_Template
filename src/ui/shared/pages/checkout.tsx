@@ -3,17 +3,39 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { currency } from "@/lib/format";
-import { cartTotals, resolveCart, saveOrder } from "@/lib/orders";
+import { buildCartLines, cartTotals, saveOrder } from "@/lib/orders";
 import { useStore } from "@/lib/store-context";
+import { useProductsBySlug } from "@/lib/use-products";
 import type { MockOrder } from "@/lib/types";
 
 export function CheckoutPage() {
   const { cart, user, clearCart } = useStore();
   const router = useRouter();
-  const lines = resolveCart(cart);
+  const { products, loading, error: loadError } = useProductsBySlug(
+    cart.map((item) => item.slug),
+  );
+  const lines = buildCartLines(cart, products);
   const totals = cartTotals(lines);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+
+  if (cart.length > 0 && loading) {
+    return (
+      <div className="container" style={{ paddingTop: "2rem" }}>
+        <h1>Checkout (mock)</h1>
+        <div className="notice">Loading your cart…</div>
+      </div>
+    );
+  }
+
+  if (cart.length > 0 && loadError) {
+    return (
+      <div className="container" style={{ paddingTop: "2rem" }}>
+        <h1>Checkout (mock)</h1>
+        <div className="notice notice-warning" role="alert">{loadError}</div>
+      </div>
+    );
+  }
 
   if (lines.length === 0) {
     return (

@@ -51,11 +51,19 @@ export interface MockUser {
   email: string;
 }
 
+export interface Announcement {
+  id: string;
+  text: string;
+  active: boolean;
+  createdAt: string;
+}
+
 export type SortKey = "featured" | "price-asc" | "price-desc" | "rating" | "newest" | "name";
 
 export interface CatalogQuery {
   q?: string;
   category?: string;
+  slugs?: string[];
   minPrice?: number;
   maxPrice?: number;
   minRating?: number;

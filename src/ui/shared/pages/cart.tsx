@@ -3,16 +3,36 @@
 import Link from "next/link";
 import { getProductImage } from "@/lib/images/getImage";
 import { currency } from "@/lib/format";
-import { resolveCart, cartTotals } from "@/lib/orders";
+import { buildCartLines, cartTotals } from "@/lib/orders";
 import { useStore } from "@/lib/store-context";
+import { useProductsBySlug } from "@/lib/use-products";
 import { site } from "@/config/content";
 import { ImageFrame } from "@/ui/shared/components/ImageFrame";
-import { EmptyState } from "@/ui/shared/components/States";
+import { EmptyState, ErrorState, LoadingGrid } from "@/ui/shared/components/States";
 
 export function CartPage() {
   const { cart, updateQuantity, removeFromCart } = useStore();
-  const lines = resolveCart(cart);
+  const { products, loading, error } = useProductsBySlug(cart.map((item) => item.slug));
+  const lines = buildCartLines(cart, products);
   const totals = cartTotals(lines);
+
+  if (cart.length > 0 && loading) {
+    return (
+      <div className="container" style={{ paddingTop: "2rem" }}>
+        <h1>Your cart</h1>
+        <LoadingGrid count={Math.min(cart.length, 3)} />
+      </div>
+    );
+  }
+
+  if (cart.length > 0 && error) {
+    return (
+      <div className="container" style={{ paddingTop: "2rem" }}>
+        <h1>Your cart</h1>
+        <ErrorState title="Could not load your cart" detail={error} />
+      </div>
+    );
+  }
 
   if (lines.length === 0) {
     return (

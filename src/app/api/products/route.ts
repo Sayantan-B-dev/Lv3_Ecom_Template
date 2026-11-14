@@ -14,6 +14,7 @@ export async function GET(request: Request) {
   const result = queryCatalog({
     q: searchParams.get("q") ?? undefined,
     category: searchParams.get("category") ?? undefined,
+    slugs: searchParams.get("slugs")?.split(",").filter(Boolean),
     minPrice: num("minPrice"),
     maxPrice: num("maxPrice"),
     minRating: num("minRating"),

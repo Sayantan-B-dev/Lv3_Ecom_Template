@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { getCategory } from "@/lib/catalog";
 import { getProductImage } from "@/lib/images/getImage";
 import { currency } from "@/lib/format";
 import { useStore } from "@/lib/store-context";
@@ -9,10 +8,17 @@ import type { Product } from "@/lib/types";
 import { ImageFrame } from "./ImageFrame";
 import { Rating } from "./Rating";
 
+function categoryLabel(slug: string): string {
+  return slug
+    .split("-")
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
+    .join(" ");
+}
+
 export function ProductCard({ product }: { product: Product }) {
   const { wishlist, toggleWishlist } = useStore();
   const active = wishlist.includes(product.slug);
-  const category = getCategory(product.categorySlug);
+  const categoryName = categoryLabel(product.categorySlug);
 
   return (
     <article className="card product-card">
@@ -33,7 +39,7 @@ export function ProductCard({ product }: { product: Product }) {
         <span aria-hidden="true">{active ? "♥" : "♡"}</span>
       </button>
       <div className="product-card-body">
-        {category && <p className="product-card-eyebrow">{category.name}</p>}
+        {categoryName && <p className="product-card-eyebrow">{categoryName}</p>}
         <Link href={`/products/${product.slug}`} className="product-card-title" title={product.name}>
           {product.name}
         </Link>

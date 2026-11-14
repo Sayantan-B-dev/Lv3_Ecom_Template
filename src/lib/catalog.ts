@@ -1,35 +1,53 @@
-import categoriesJson from "@/data/categories.json";
-import productsJson from "@/data/products.json";
-import type { CatalogQuery, Category, Paginated, Product, SortKey } from "@/lib/types";
+import { dataFile, readJsonFile } from "@/lib/data/json-file";
+import type {
+  Announcement,
+  CatalogQuery,
+  Category,
+  Paginated,
+  Product,
+  SortKey,
+} from "@/lib/types";
 
-export const categories: Category[] = categoriesJson as Category[];
-export const products: Product[] = productsJson as Product[];
+const productsFile = dataFile("products.json");
+const categoriesFile = dataFile("categories.json");
+const announcementsFile = dataFile("announcements.json");
 
 export function getCategories(): Category[] {
-  return categories;
+  return readJsonFile<Category[]>(categoriesFile, []);
 }
 
 export function getCategory(slug: string): Category | undefined {
-  return categories.find((c) => c.slug === slug);
+  return getCategories().find((category) => category.slug === slug);
 }
 
 export function getProducts(): Product[] {
-  return products;
+  return readJsonFile<Product[]>(productsFile, []);
 }
 
 export function getProduct(slug: string): Product | undefined {
-  return products.find((p) => p.slug === slug);
+  return getProducts().find((product) => product.slug === slug);
 }
 
 export function getFeatured(count = 6): Product[] {
-  return products.filter((p) => p.featured).slice(0, count);
+  return getProducts()
+    .filter((product) => product.featured)
+    .slice(0, count);
 }
 
 export function getRelated(product: Product, count = 4): Product[] {
+  const products = getProducts();
   return products
-    .filter((p) => p.slug !== product.slug && p.categorySlug === product.categorySlug)
-    .concat(products.filter((p) => p.slug !== product.slug && p.categorySlug !== product.categorySlug))
+    .filter((item) => item.slug !== product.slug && item.categorySlug === product.categorySlug)
+    .concat(
+      products.filter(
+        (item) => item.slug !== product.slug && item.categorySlug !== product.categorySlug,
+      ),
+    )
     .slice(0, count);
+}
+
+export function getAnnouncements(): Announcement[] {
+  return readJsonFile<Announcement[]>(announcementsFile, []);
 }
 
 function applySort(items: Product[], sort: SortKey): Product[] {
@@ -54,24 +72,29 @@ export function queryCatalog(query: CatalogQuery): Paginated<Product> {
   const perPage = query.perPage ?? 9;
   const page = Math.max(1, query.page ?? 1);
   const sort: SortKey = query.sort ?? "featured";
+  const products = getProducts();
 
   let items = [...products];
 
+  if (query.slugs && query.slugs.length > 0) {
+    const wanted = new Set(query.slugs);
+    items = items.filter((product) => wanted.has(product.slug));
+  }
   if (query.category) {
-    items = items.filter((p) => p.categorySlug === query.category);
+    items = items.filter((product) => product.categorySlug === query.category);
   }
   if (query.q) {
     const needle = query.q.toLowerCase();
-    items = items.filter((p) =>
-      [p.name, p.shortDescription, p.description, p.categorySlug, ...p.tags]
+    items = items.filter((product) =>
+      [product.name, product.shortDescription, product.description, product.categorySlug, ...product.tags]
         .join(" ")
         .toLowerCase()
         .includes(needle),
     );
   }
-  if (query.minPrice !== undefined) items = items.filter((p) => p.price >= query.minPrice!);
-  if (query.maxPrice !== undefined) items = items.filter((p) => p.price <= query.maxPrice!);
-  if (query.minRating !== undefined) items = items.filter((p) => p.rating >= query.minRating!);
+  if (query.minPrice !== undefined) items = items.filter((product) => product.price >= query.minPrice!);
+  if (query.maxPrice !== undefined) items = items.filter((product) => product.price <= query.maxPrice!);
+  if (query.minRating !== undefined) items = items.filter((product) => product.rating >= query.minRating!);
 
   items = applySort(items, sort);
 
