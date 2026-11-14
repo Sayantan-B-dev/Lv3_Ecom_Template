@@ -8,6 +8,7 @@
 - Added client-side product summary fetching and rebuilt cart, wishlist, and checkout totals from fetched products.
 - Added scroll-reveal, parallax, and deferred rendering through `ScrollMotion`, with a static fallback for reduced motion.
 - Added storefront announcement ticker data and returned a real 404 for missing product pages.
+- The Nocturne home ticker now runs continuously across viewport widths, without pausing on hover and with prefixed keyframes for older browsers.
 
 ## 2026-11-12
 

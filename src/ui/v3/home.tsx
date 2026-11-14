@@ -112,13 +112,15 @@ export function V3Home() {
 
       <div className="v3-ticker" aria-hidden="true">
         <div className="v3-ticker-track">
-          {[0, 1].flatMap((copy) =>
-            tickerItems.map((item, index) => (
-              <span key={`${copy}-${index}-${item}`} className="v3-ticker-item">
-                {item}
-              </span>
-            )),
-          )}
+          {[0, 1].map((copy) => (
+            <div className="v3-ticker-group" key={copy}>
+              {tickerItems.map((item, index) => (
+                <span key={`${copy}-${index}-${item}`} className="v3-ticker-item">
+                  {item}
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 
