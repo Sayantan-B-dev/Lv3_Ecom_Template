@@ -7,7 +7,7 @@ import {
   site,
 } from "@/config/content";
 import { footerShopLinks } from "@/config/navigation";
-import { getCategories, getFeatured, getProducts } from "@/lib/catalog";
+import { getAnnouncements, getCategories, getFeatured, getProducts } from "@/lib/catalog";
 import { currency } from "@/lib/format";
 import { ProductCard } from "@/ui/shared/components/ProductCard";
 
@@ -25,6 +25,7 @@ export function V3Home() {
   const categories = getCategories();
   const products = getProducts();
   const featured = getFeatured(5);
+  const announcements = getAnnouncements().filter((announcement) => announcement.active);
 
   const counts = new Map<string, number>();
   for (const product of products) {
@@ -35,6 +36,7 @@ export function V3Home() {
   const manifestoTitle = splitLastWord(editorialContent.manifestoTitle);
   const tickerItems = [
     nocturneContent.tickerNote,
+    ...announcements.map((announcement) => announcement.text),
     ...categories.map((category) => category.name),
     ...promoBanners.map((banner) => banner.title),
   ];

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ann-01",
+    "text": "Complimentary shipping over $75",
+    "active": true,
+    "createdAt": "2026-01-04"
+  },
+  {
+    "id": "ann-02",
+    "text": "New season edit - twelve new pieces",
+    "active": true,
+    "createdAt": "2026-02-12"
+  }
+]
