@@ -2,6 +2,7 @@
 @import "../../../styles/base.css";
 @import "../../shared/styles/structure.css";
 @import "../../shared/styles/components.css";
+@import "../../shared/styles/motion.css";
 @import "./shell.css";
 @import "./home.css";
 @import "./overrides.css";
