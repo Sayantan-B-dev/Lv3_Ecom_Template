@@ -390,6 +390,8 @@ The shared base styles are in `src/styles/base.css`; structural and component
 styles are in `src/ui/shared/styles/`. Theme-specific styles live within each
 theme directory.
 
+
+
 ## Validation
 
 Run the focused checks before opening a pull request or handing a theme to
@@ -404,10 +406,21 @@ npm run build v3
 ```
 
 To smoke-test a theme locally:
-
+---
 ```bash
 npm run dev v1
 ```
+![alt text](./public/image1.png)
+---
+```bash
+npm run dev v2
+```
+![alt text](./public/image2.png)
+---
+```bash
+npm run dev v3
+```
+![alt text](./public/image3.png)
 
 Then exercise the home page, catalog filters and pagination, search, product
 detail, cart, wishlist, mock sign-in, checkout, and order detail routes.
